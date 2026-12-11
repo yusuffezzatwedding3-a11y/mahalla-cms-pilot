@@ -37,7 +37,7 @@ class Lane:
       _,v,p,_,approved,_=self.read(key)
       if approved is not None:raise Held('already approved; separate correction required')
       if fields!=p:
-        self.db.execute('UPDATE lane SET version=?,public=?,consent=NULL,approved=NULL WHERE id=?',(v+1,raw,key));self.event(key,v+1,'edited_needs_fresh_consent',actor);v+=1
+        self.db.execute('UPDATE lane SET version=?,public=?,consent=NULL,approved=NULL WHERE id=?',(v+1,raw,key));self.event(key,v+1,'edited_needs_fresh_consent','synthetic-reviewer');v+=1
       self.db.commit();return v
     except BaseException:self.db.rollback();raise
  def applicant_preview(self,key,capability):
@@ -61,7 +61,7 @@ class Lane:
       if not agree or v!=version or agree['version']!=v or proof!=agree['digest'] or proof!=digest(p):raise Held('fresh consent needed for exact preview')
       op=digest(['publication-v1',key,proof]); prior=self.state.read(op)
       if approved is None:
-        self.db.execute('UPDATE lane SET approved=? WHERE id=?',(op,key));self.event(key,v,'reviewer_approved',actor)
+        self.db.execute('UPDATE lane SET approved=? WHERE id=?',(op,key));self.event(key,v,'reviewer_approved','synthetic-reviewer')
         self.db.execute('INSERT INTO commands(k,source,binding,public,phase) VALUES(?,?,?,?,?)',(op,key,proof,json.dumps(p,ensure_ascii=False),'queued'));self.state.phase(op,'queued')
       elif approved!=op or not prior:raise Held('approval state mismatch')
       self.db.commit();return op
