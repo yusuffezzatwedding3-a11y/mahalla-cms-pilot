@@ -1,1 +1,5 @@
-# mahalla-cms-pilot
+# Temporary Mahalla synthetic staging source
+
+This is not the production app. The web service accepts only designated synthetic fixtures behind a separate access gate. It uses a blank Render PostgreSQL named mahalla_synthetic_only, through the internal Render connection. The service needs MAHALLA_MODE=temporary-synthetic-only, STAGING_DATABASE_URL, STAGING_GATE and STAGING_REVIEWER in its private environment. Generate independent temporary staging credentials through the authorized operator only; do not add any values to Git. Use the sole newly created staging service with auto-deploy off, one instance, no production custom domain, no production credentials, and no notifications. Leave other services unchanged.
+
+This slice tests Render-hosted isolation, persistence across restart, exact applicant consent and reviewer approval, retry and protected catalogue/search/profile delivery. It publishes to a synthetic endpoint served by the test app, not to production or GitHub Pages. Neither the live acceptance nor hosted site/production pipeline is established by this package. Rollback: stop only the temporary app, retain evidence without private rows, then remove only the two test resources and source under the agreed cleanup scope.
