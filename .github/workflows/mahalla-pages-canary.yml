@@ -1,0 +1,53 @@
+name: Mahalla Pages canary and restore
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [canary, restore]
+        required: true
+permissions: {}
+concurrency:
+  group: mahalla-pilot-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'yusuffezzatwedding3-a11y/mahalla-cms-pilot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Build clean synthetic artifact
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -eu
+          mkdir _site
+          printf '%s  %s\n' '760ad9ad602e24ef49085dc06dfcaaf9c909c966dc26618249f176fc7382a5ca' index.html | sha256sum -c -
+          cp index.html _site/index.html
+          if [ "$MODE" = canary ]; then
+            printf '%s\n' 'mahalla-staging-canary-v1' > _site/release-probe.txt
+          else
+            test "$MODE" = restore
+          fi
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          path: _site
+          retention-days: 1
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
