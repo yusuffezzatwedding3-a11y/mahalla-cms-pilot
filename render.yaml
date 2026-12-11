@@ -1,0 +1,29 @@
+# Mahalla: temporary synthetic test only. No existing resources are referenced.
+services:
+  - type: web
+    name: mahalla-synthetic-web-20261211
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: render-synthetic-staging
+    dockerfilePath: ./Dockerfile
+    autoDeployTrigger: 'off'
+    healthCheckPath: /health
+    envVars:
+      - key: MAHALLA_MODE
+        value: temporary-synthetic-only
+      - key: STAGING_DATABASE_URL
+        fromDatabase:
+          name: mahalla-synthetic-db-20261211
+          property: connectionString
+      - key: STAGING_GATE
+        sync: false
+      - key: STAGING_REVIEWER
+        sync: false
+
+databases:
+  - name: mahalla-synthetic-db-20261211
+    databaseName: mahalla_synthetic_only
+    plan: free
+    region: frankfurt
+    ipAllowList: []
